@@ -215,7 +215,7 @@ const Chat: React.FC<ChatProps> = ({ user_id }) => {
                     }
                     : chat
             ));
-
+            
             const messageOperation: Operation = {
                 id: Date.now(),
                 operation: sendMessage,

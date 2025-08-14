@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect, useState, useRef} from 'react';
 import styles from './Home.module.css';
 import {useNavigate} from "react-router-dom";
 import {useAuthContext} from "../../../application/auth/UseContext.ts";
@@ -14,6 +14,68 @@ const Home: React.FC<HomeProps> = ({ id, setID ,name, setName }) => {
     const auth = useAuthContext();
     const navigate = useNavigate();
 
+    const [stream, setStream] = useState<MediaStream | null>(null);
+    const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
+    const [audioUrl, setAudioUrl] = useState<string | null>(null);
+    const [isRecording, setIsRecording] = useState(false);
+    const audioRef = useRef<HTMLAudioElement>(null);
+
+    useEffect(() => {
+        return () => {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+        };
+    }, [stream]);
+
+    const handleStartRecording = async () => {
+        try {
+            const audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            setStream(audioStream);
+
+            const recorder = new MediaRecorder(audioStream);
+            setMediaRecorder(recorder);
+
+            const chunks: Blob[] = [];
+
+            recorder.ondataavailable = (event) => {
+                if (event.data.size > 0) {
+                    chunks.push(event.data);
+                }
+            };
+
+            recorder.onstop = () => {
+                const audioBlob = new Blob(chunks, { type: 'audio/wav' });
+                const url = URL.createObjectURL(audioBlob);
+                setAudioUrl(url);
+            };
+
+            recorder.start();
+            setIsRecording(true);
+
+            // Записываем данные каждые 100 мс
+            const interval = setInterval(() => {
+                recorder.requestData();
+            }, 100);
+
+            return () => clearInterval(interval);
+        } catch (error) {
+            console.error("Error accessing microphone:", error);
+        }
+    };
+
+    const handleStopRecording = () => {
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+            mediaRecorder.stop();
+            setIsRecording(false);
+
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                setStream(null);
+            }
+        }
+    };
+
     const handleLogout = async () => {
         try {
             await auth.authUseCase.logout();
@@ -28,6 +90,41 @@ const Home: React.FC<HomeProps> = ({ id, setID ,name, setName }) => {
     return (
         <div className={styles.homeContainer}>
             <div className={styles.content}>
+                <div className={styles.recordingSection}>
+                    <button
+                        className={styles.recordButton}
+                        onClick={handleStartRecording}
+                        disabled={isRecording}
+                    >
+                        {isRecording ? 'Recording...' : 'Start Recording'}
+                    </button>
+                    <button
+                        className={styles.stopButton}
+                        onClick={handleStopRecording}
+                        disabled={!isRecording}
+                    >
+                        Stop Recording
+                    </button>
+
+                    {audioUrl && (
+                        <div className={styles.audioPlayer}>
+                            <h3>Your Recording:</h3>
+                            <audio
+                                ref={audioRef}
+                                src={audioUrl}
+                                controls
+                            />
+                            <a
+                                href={audioUrl}
+                                download="recording.wav"
+                                className={styles.downloadButton}
+                            >
+                                Download Recording
+                            </a>
+                        </div>
+                    )}
+                </div>
+
                 {name ? (
                     <>
                         <h1 className={styles.greeting}>
