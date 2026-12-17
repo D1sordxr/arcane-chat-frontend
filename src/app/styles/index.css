@@ -1,0 +1,165 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="dark"] {
+  --tg-bg-canvas: #0e1621;
+  --tg-bg-surface: #17212b;
+  --tg-bg-elevated: #1c2733;
+  --tg-bg-input: #242f3d;
+  --tg-bg-hover: #202b36;
+  --tg-bg-active: #2b5278;
+  --tg-accent: #5288c1;
+  --tg-accent-hover: #6298d1;
+  --tg-bubble-out: #2b5278;
+  --tg-bubble-in: #182533;
+  --tg-text-primary: #f5f5f5;
+  --tg-text-secondary: #7f91a4;
+  --tg-text-muted: #6c7883;
+  --tg-text-on-active: #ffffff;
+  --tg-bubble-out-text: #f5f5f5;
+  --tg-bubble-out-meta: #99bce0;
+  --tg-border: #101921;
+  --tg-danger: #ef5350;
+  --tg-success: #4dcd5e;
+  --tg-warning: #f0ad4e;
+  --tg-badge: #5288c1;
+  --tg-date-pill: rgba(24, 37, 51, 0.78);
+  --tg-wallpaper-pattern: url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.035' stroke-width='1.4'%3E%3Ccircle cx='24' cy='24' r='8'/%3E%3Cpath d='M78 18l10 10-10 10-10-10z'/%3E%3Cpath d='M20 82c4-8 14-8 18 0'/%3E%3Ccircle cx='90' cy='88' r='6'/%3E%3Cpath d='M52 54l12-6-4 14z'/%3E%3C/g%3E%3C/svg%3E");
+  --tg-scrollbar-thumb: rgba(127, 145, 164, 0.28);
+  --tg-scrollbar-thumb-hover: rgba(127, 145, 164, 0.45);
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --tg-bg-canvas: #dbe6d5;
+  --tg-bg-surface: #ffffff;
+  --tg-bg-elevated: #ffffff;
+  --tg-bg-input: #f1f3f5;
+  --tg-bg-hover: #f4f4f5;
+  --tg-bg-active: #3390ec;
+  --tg-accent: #3390ec;
+  --tg-accent-hover: #2580db;
+  --tg-bubble-out: #effdde;
+  --tg-bubble-in: #ffffff;
+  --tg-text-primary: #1c2733;
+  --tg-text-secondary: #707579;
+  --tg-text-muted: #8c959d;
+  --tg-text-on-active: #ffffff;
+  --tg-bubble-out-text: #1c2733;
+  --tg-bubble-out-meta: #5ca853;
+  --tg-border: #e4e7eb;
+  --tg-danger: #e53935;
+  --tg-success: #38a169;
+  --tg-warning: #dd6b20;
+  --tg-badge: #3390ec;
+  --tg-date-pill: rgba(52, 73, 55, 0.45);
+  --tg-wallpaper-pattern: url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%232e542a' stroke-opacity='0.07' stroke-width='1.4'%3E%3Ccircle cx='24' cy='24' r='8'/%3E%3Cpath d='M78 18l10 10-10 10-10-10z'/%3E%3Cpath d='M20 82c4-8 14-8 18 0'/%3E%3Ccircle cx='90' cy='88' r='6'/%3E%3Cpath d='M52 54l12-6-4 14z'/%3E%3C/g%3E%3C/svg%3E");
+  --tg-scrollbar-thumb: rgba(112, 117, 121, 0.26);
+  --tg-scrollbar-thumb-hover: rgba(112, 117, 121, 0.44);
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-tg-canvas: var(--tg-bg-canvas);
+  --color-tg-surface: var(--tg-bg-surface);
+  --color-tg-elevated: var(--tg-bg-elevated);
+  --color-tg-input: var(--tg-bg-input);
+  --color-tg-hover: var(--tg-bg-hover);
+  --color-tg-active: var(--tg-bg-active);
+  --color-tg-accent: var(--tg-accent);
+  --color-tg-accent-hover: var(--tg-accent-hover);
+  --color-tg-bubble-out: var(--tg-bubble-out);
+  --color-tg-bubble-in: var(--tg-bubble-in);
+  --color-tg-primary: var(--tg-text-primary);
+  --color-tg-secondary: var(--tg-text-secondary);
+  --color-tg-muted: var(--tg-text-muted);
+  --color-tg-on-active: var(--tg-text-on-active);
+  --color-tg-bubble-out-text: var(--tg-bubble-out-text);
+  --color-tg-bubble-out-meta: var(--tg-bubble-out-meta);
+  --color-tg-border: var(--tg-border);
+  --color-tg-danger: var(--tg-danger);
+  --color-tg-success: var(--tg-success);
+  --color-tg-warning: var(--tg-warning);
+  --color-tg-badge: var(--tg-badge);
+  --color-tg-date-pill: var(--tg-date-pill);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--tg-bg-canvas);
+  color: var(--tg-text-primary);
+  font-family:
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    Oxygen,
+    Ubuntu,
+    Cantarell,
+    'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.tg-chat-wallpaper {
+  background-color: var(--tg-bg-canvas);
+  background-image: var(--tg-wallpaper-pattern);
+  background-repeat: repeat;
+  background-size: 120px 120px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--tg-scrollbar-thumb) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--tg-scrollbar-thumb);
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--tg-scrollbar-thumb-hover);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 150ms ease-out;
+}
+
+.animate-scale-in {
+  animation: scale-in 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
