@@ -1,9 +1,11 @@
 /// <reference types="vite/client" />
 
-import { defineConfig } from 'vite';
+interface ImportMetaEnv {
+  readonly VITE_API_URL?: string
+  readonly VITE_WS_URL?: string
+  readonly VITE_MEDIA_BASE_URL?: string
+}
 
-export default defineConfig({
-    server: {
-        port: 3000, // Change this to your desired port
-    },
-});
+interface ImportMeta {
+  readonly env: ImportMetaEnv
+}
