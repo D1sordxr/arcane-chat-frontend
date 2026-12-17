@@ -1,69 +1,53 @@
-# React + TypeScript + Vite
+# Arcane Chat Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Веб-клиент для **Arcane Chat** на React 19, TypeScript (strict), Vite 7 и Tailwind CSS v4, построенный по архитектуре **Feature-Sliced Design (FSD)** с интерфейсом в стиле Telegram Web.
 
-Currently, two official plugins are available:
+## Стек
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- **React 19** + **TypeScript** (`strict`, `verbatimModuleSyntax`, `erasableSyntaxOnly`)
+- **Vite 7** (dev-сервер на порту `3000`) + **Tailwind CSS v4** (`@tailwindcss/vite`)
+- **React Router v7** — маршруты `/login`, `/register`, `/`, `/chat/:chatId`
+- **TanStack Query v5** — кэширование сессии, списка пользователей, чатов и курсорной истории сообщений
+- **Zustand v5** — клиентское и realtime-состояние (активный чат, unread-счётчики, pending-сообщения, статус WS, тема)
+- **Lucide React** — иконки
+- **Vitest** — юнит-тесты
+- **ESLint 9** (flat config) — проверка TypeScript, React Hooks, React Refresh и границ слоёв / Public API в FSD
 
-## Expanding the ESLint configuration
+## Архитектура (FSD)
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Импорты идут строго сверху вниз (`app` → `pages` → `widgets` → `features` → `entities` → `shared`), взаимодействие между слайсами — только через их `index.ts` (Public API). Настроен алиас `@/*` → `src/*`.
 
-```js
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      ...tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      ...tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      ...tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```text
+src/
+├── app/         # App, провайдеры (Query, Theme, Realtime/WS), AuthGuard, роутинг, дизайн-токены
+├── pages/       # login, register, messenger
+├── widgets/     # chat-sidebar, chat-window (лента + композер), chat-info-drawer
+├── features/    # auth, create-chat, add-member, send-message, record-voice, search-chats, toggle-theme
+├── entities/    # session, user, chat, message (модели, REST/WS мапперы, merge, UI)
+└── shared/      # config, lib, api (REST-клиент и парсер ошибок), ws (WS-клиент), ui
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Переменные окружения
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Переменная | По умолчанию | Описание |
+| --- | --- | --- |
+| `VITE_API_URL` | `http://localhost:8080` | Базовый URL HTTP `grpc-gateway` (`api`). Можно задать `""` для same-origin запросов `/v1/...` за Ingress. |
+| `VITE_WS_URL` | `ws://localhost:8081/ws` | URL WebSocket-сервера (`ws-server`). Если задать `""`, вычисляется автоматически из `window.location` как `ws(s)://<host>/ws`. |
+| `VITE_MEDIA_BASE_URL` | `""` | Опциональный базовый URL для воспроизведения голосовых сообщений по `object_key` (свежеотправленные в текущей сессии воспроизводятся из локального `blob:` кэша). |
 
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Аутентификация работает через `HttpOnly` cookie `jwt` (`credentials: 'include'`), токен в `localStorage` не сохраняется.
+
+## Команды
+
+```bash
+npm install
+npm run dev       # запуск на http://localhost:3000
+npm run lint      # ESLint (включая проверку FSD-границ)
+npm test          # запуск юнит-тестов (Vitest)
+npm run build     # проверка типов (tsc -b) и production-сборка
+npm run preview   # предпросмотр production-сборки
 ```
+
+## Проверка
+
+Перед коммитом убедитесь, что `npm run lint`, `npm test` и `npm run build` завершаются без ошибок и предупреждений.
