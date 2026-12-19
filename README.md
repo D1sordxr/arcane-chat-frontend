@@ -21,7 +21,7 @@ Part of the **Arcane Chat** ecosystem: [Cluster](https://github.com/D1sordxr/arc
 - **TanStack Query v5** — caching for session, user list, chats, and cursor-paginated message history
 - **Zustand v5** — client and realtime state (active chat, unread counters, pending messages, WebSocket status, theme)
 - **Lucide React** — icons
-- **Vitest 3** — unit tests (5 test suites under `src/`)
+- **Vitest 3** — unit tests (6 test suites, 23 tests under `src/`)
 - **ESLint 9** (flat config) — checks TypeScript, React Hooks, React Refresh, and FSD layer / Public API boundaries
 
 ## Architecture (FSD)
@@ -46,14 +46,13 @@ API types in [src/shared/api/types.ts](src/shared/api/types.ts) are currently ha
 |---|---|---|
 | `VITE_API_URL` | `http://localhost:8080` | Base URL for the `grpc-gateway` HTTP server (`api`). Set to `""` for same-origin `/v1/...` requests behind Gateway API / Ingress. |
 | `VITE_WS_URL` | `ws://localhost:8081/ws` | WebSocket server URL (`ws-server`). When set to `""`, derived automatically from `window.location` as `ws(s)://<host>/ws`. |
-| `VITE_MEDIA_BASE_URL` | `""` | Optional base URL for playing voice messages by `object_key` (freshly sent messages in the current session play from a local `blob:` cache). |
+| `VITE_MEDIA_BASE_URL` | `""` | Base URL for playing voice messages by `object_key` (freshly sent messages in the current session play from a local `blob:` cache). Accepts an absolute URL or a leading `:port/path` (e.g. `":8443/voices"`), which `resolveMediaBaseUrl` in [src/shared/config/env.ts](src/shared/config/env.ts) resolves at runtime to `${window.location.protocol}//${window.location.hostname}:8443/voices`. |
 
 Authentication uses an `HttpOnly` `jwt` cookie (`credentials: 'include'`); no token is stored in `localStorage`.
 
 ## Status
 
-- Text messaging, auth, chat creation, member management, chat search, and theme switching are deployed and verified behind Gateway API via [arcane-chat-deploy](https://github.com/D1sordxr/arcane-chat-deploy).
-- Voice recording UI exists (`features/record-voice`), while end-to-end voice delivery (public MinIO `:8443`, CORS, and public presigned `PUT` endpoint) is the next stage.
+- Text messaging, auth, chat creation, member management, chat search, theme switching, and voice messages (recording, direct CORS `PUT` upload, and playback via MinIO `:8443`) are deployed and verified behind Gateway API via [arcane-chat-deploy](https://github.com/D1sordxr/arcane-chat-deploy).
 
 ## Commands
 
@@ -69,7 +68,7 @@ npm run preview     # preview production build
 
 ## Container & CI
 
-- **[Dockerfile](Dockerfile):** multi-stage build (`node:22-alpine` → `nginxinc/nginx-unprivileged:1.28-alpine`, `USER 101:101`). Bakes empty `VITE_API_URL=""`, `VITE_WS_URL=""`, and `VITE_MEDIA_BASE_URL=""` so the image is environment-agnostic and works same-origin without hardcoding a tailnet hostname.
+- **[Dockerfile](Dockerfile):** multi-stage build (`node:22-alpine` → `nginxinc/nginx-unprivileged:1.28-alpine`, `USER 101:101`). Bakes `VITE_API_URL=""`, `VITE_WS_URL=""`, and `VITE_MEDIA_BASE_URL=":8443/voices"` so the image stays environment-agnostic (no tailnet hostname baked in) while resolving voice media on `:8443/voices` at runtime.
 - **[nginx.conf](nginx.conf):** exposes two ports:
   - **`:8080`** — serves static assets (`immutable` cache on `/assets/`, `no-cache` on `/index.html`), SPA fallback to `/index.html`, and returns `404` for `= /healthz`.
   - **`:8081`** — pod-internal listener returning `200 ok` on `= /healthz` for Kubernetes probes (not exposed through `Service/frontend`).

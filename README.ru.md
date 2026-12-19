@@ -21,7 +21,7 @@
 - **TanStack Query v5** — кэширование сессии, списка пользователей, чатов и курсорной истории сообщений
 - **Zustand v5** — клиентское и realtime-состояние (активный чат, unread-счётчики, pending-сообщения, статус WS, тема)
 - **Lucide React** — иконки
-- **Vitest 3** — юнит-тесты (5 тестовых файлов в `src/`)
+- **Vitest 3** — юнит-тесты (6 тестовых файлов, 23 теста в `src/`)
 - **ESLint 9** (flat config) — проверка TypeScript, React Hooks, React Refresh и границ слоёв / Public API в FSD
 
 ## Архитектура (FSD)
@@ -46,14 +46,13 @@ src/
 |---|---|---|
 | `VITE_API_URL` | `http://localhost:8080` | Базовый URL HTTP `grpc-gateway` (`api`). Задайте `""` для same-origin запросов `/v1/...` за Gateway API / Ingress. |
 | `VITE_WS_URL` | `ws://localhost:8081/ws` | URL WebSocket-сервера (`ws-server`). Если задать `""`, вычисляется автоматически из `window.location` как `ws(s)://<host>/ws`. |
-| `VITE_MEDIA_BASE_URL` | `""` | Опциональный базовый URL для воспроизведения голосовых сообщений по `object_key` (свежеотправленные в текущей сессии воспроизводятся из локального `blob:`-кэша). |
+| `VITE_MEDIA_BASE_URL` | `""` | Базовый URL для воспроизведения голосовых сообщений по `object_key` (свежеотправленные в текущей сессии воспроизводятся из локального `blob:`-кэша). Принимает абсолютный URL или относительный `:port/path` (например `":8443/voices"`), который `resolveMediaBaseUrl` в [src/shared/config/env.ts](src/shared/config/env.ts) разворачивает в рантайме в `${window.location.protocol}//${window.location.hostname}:8443/voices`. |
 
 Аутентификация работает через `HttpOnly` cookie `jwt` (`credentials: 'include'`), токен в `localStorage` не сохраняется.
 
 ## Состояние
 
-- Текстовые сообщения, авторизация, создание чатов, добавление участников, поиск чатов и переключение темы развёрнуты и проверены за Gateway API через [arcane-chat-deploy](https://github.com/D1sordxr/arcane-chat-deploy).
-- UI записи голосовых уже реализован (`features/record-voice`), сквозное подключение голосовых сообщений (публичный MinIO `:8443`, CORS и публичный endpoint подписи presigned `PUT`) — следующий этап.
+- Текстовые сообщения, авторизация, создание чатов, добавление участников, поиск чатов, переключение темы и голосовые сообщения (запись, прямая CORS-загрузка `PUT` и воспроизведение через MinIO `:8443`) развёрнуты и проверены за Gateway API через [arcane-chat-deploy](https://github.com/D1sordxr/arcane-chat-deploy).
 
 ## Команды
 
@@ -69,7 +68,7 @@ npm run preview     # предпросмотр production-сборки
 
 ## Контейнер и CI
 
-- **[Dockerfile](Dockerfile):** multi-stage сборка (`node:22-alpine` → `nginxinc/nginx-unprivileged:1.28-alpine`, `USER 101:101`). Впекает пустые `VITE_API_URL=""`, `VITE_WS_URL=""` и `VITE_MEDIA_BASE_URL=""`, чтобы образ не зависел от окружения и работал same-origin без имени tailnet внутри.
+- **[Dockerfile](Dockerfile):** multi-stage сборка (`node:22-alpine` → `nginxinc/nginx-unprivileged:1.28-alpine`, `USER 101:101`). Впекает `VITE_API_URL=""`, `VITE_WS_URL=""` и `VITE_MEDIA_BASE_URL=":8443/voices"`, чтобы образ не зависел от окружения (без имени tailnet внутри), а голосовые в рантайме резолвились на `:8443/voices` текущего хоста.
 - **[nginx.conf](nginx.conf):** слушает два порта:
   - **`:8080`** — статика (`immutable`-кэш на `/assets/`, `no-cache` на `/index.html`), SPA fallback на `/index.html` и явный `404` на `= /healthz`.
   - **`:8081`** — внутренний порт пода, отдаёт `200 ok` на `= /healthz` для проб Kubernetes (не публикуется через `Service/frontend`).
