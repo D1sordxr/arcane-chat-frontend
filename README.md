@@ -1,53 +1,82 @@
-# Arcane Chat Frontend
+# Arcane Chat — Frontend
 
-Веб-клиент для **Arcane Chat** на React 19, TypeScript (strict), Vite 7 и Tailwind CSS v4, построенный по архитектуре **Feature-Sliced Design (FSD)** с интерфейсом в стиле Telegram Web.
+English · [Русский](README.ru.md)
 
-## Стек
+> Telegram Web–inspired SPA client for Arcane Chat built with React 19, strict TypeScript, Vite 7, and Tailwind CSS v4 under Feature-Sliced Design (FSD), packaged into an unprivileged nginx container for same-origin deployment behind Gateway API.
 
-- **React 19** + **TypeScript** (`strict`, `verbatimModuleSyntax`, `erasableSyntaxOnly`)
-- **Vite 7** (dev-сервер на порту `3000`) + **Tailwind CSS v4** (`@tailwindcss/vite`)
-- **React Router v7** — маршруты `/login`, `/register`, `/`, `/chat/:chatId`
-- **TanStack Query v5** — кэширование сессии, списка пользователей, чатов и курсорной истории сообщений
-- **Zustand v5** — клиентское и realtime-состояние (активный чат, unread-счётчики, pending-сообщения, статус WS, тема)
-- **Lucide React** — иконки
-- **Vitest** — юнит-тесты
-- **ESLint 9** (flat config) — проверка TypeScript, React Hooks, React Refresh и границ слоёв / Public API в FSD
+![React](https://img.shields.io/badge/React%2019-087EA4?style=flat-square&logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript%205.9-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite%207-646CFF?style=flat-square&logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS%20v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest%203-6E9F18?style=flat-square&logo=vitest&logoColor=white)
+![nginx](https://img.shields.io/badge/nginx%201.28-009639?style=flat-square&logo=nginx&logoColor=white)
 
-## Архитектура (FSD)
+Part of the **Arcane Chat** ecosystem: [Cluster](https://github.com/D1sordxr/arcane-cluster) · [Contracts](https://github.com/D1sordxr/arcane-chat-contracts) · [Backend](https://github.com/D1sordxr/arcane-chat-backend) · **Frontend** · [Deploy](https://github.com/D1sordxr/arcane-chat-deploy)
 
-Импорты идут строго сверху вниз (`app` → `pages` → `widgets` → `features` → `entities` → `shared`), взаимодействие между слайсами — только через их `index.ts` (Public API). Настроен алиас `@/*` → `src/*`.
+## Stack
+
+- **React 19.2** + **TypeScript 5.9** (`strict`, `verbatimModuleSyntax`, `erasableSyntaxOnly`)
+- **Vite 7.1** (dev server on port `3000`) + **Tailwind CSS v4** (`@tailwindcss/vite`)
+- **React Router v7** — routes `/login`, `/register`, `/`, `/chat/:chatId`
+- **TanStack Query v5** — caching for session, user list, chats, and cursor-paginated message history
+- **Zustand v5** — client and realtime state (active chat, unread counters, pending messages, WebSocket status, theme)
+- **Lucide React** — icons
+- **Vitest 3** — unit tests (5 test suites under `src/`)
+- **ESLint 9** (flat config) — checks TypeScript, React Hooks, React Refresh, and FSD layer / Public API boundaries
+
+## Architecture (FSD)
+
+Imports flow strictly top-down (`app` → `pages` → `widgets` → `features` → `entities` → `shared`). Cross-slice imports are allowed only through each slice's `index.ts` (Public API), enforced by [eslint.config.js](eslint.config.js). Path alias `@/*` resolves to `src/*`.
 
 ```text
 src/
-├── app/         # App, провайдеры (Query, Theme, Realtime/WS), AuthGuard, роутинг, дизайн-токены
+├── app/         # App, providers (Query, Theme, Realtime/WS), AuthGuard, routing, design tokens
 ├── pages/       # login, register, messenger
-├── widgets/     # chat-sidebar, chat-window (лента + композер), chat-info-drawer
+├── widgets/     # chat-sidebar, chat-window (feed + composer), chat-info-drawer
 ├── features/    # auth, create-chat, add-member, send-message, record-voice, search-chats, toggle-theme
-├── entities/    # session, user, chat, message (модели, REST/WS мапперы, merge, UI)
-└── shared/      # config, lib, api (REST-клиент и парсер ошибок), ws (WS-клиент), ui
+├── entities/    # session, user, chat, message (models, REST/WS mappers, merge, UI)
+└── shared/      # config, lib, api (REST client and error parser), ws (WS client), ui
 ```
 
-## Переменные окружения
+API types in [src/shared/api/types.ts](src/shared/api/types.ts) are currently hand-written to match [arcane-chat-contracts](https://github.com/D1sordxr/arcane-chat-contracts).
 
-| Переменная | По умолчанию | Описание |
-| --- | --- | --- |
-| `VITE_API_URL` | `http://localhost:8080` | Базовый URL HTTP `grpc-gateway` (`api`). Можно задать `""` для same-origin запросов `/v1/...` за Ingress. |
-| `VITE_WS_URL` | `ws://localhost:8081/ws` | URL WebSocket-сервера (`ws-server`). Если задать `""`, вычисляется автоматически из `window.location` как `ws(s)://<host>/ws`. |
-| `VITE_MEDIA_BASE_URL` | `""` | Опциональный базовый URL для воспроизведения голосовых сообщений по `object_key` (свежеотправленные в текущей сессии воспроизводятся из локального `blob:` кэша). |
+## Environment variables
 
-Аутентификация работает через `HttpOnly` cookie `jwt` (`credentials: 'include'`), токен в `localStorage` не сохраняется.
+| Variable | Default | Description |
+|---|---|---|
+| `VITE_API_URL` | `http://localhost:8080` | Base URL for the `grpc-gateway` HTTP server (`api`). Set to `""` for same-origin `/v1/...` requests behind Gateway API / Ingress. |
+| `VITE_WS_URL` | `ws://localhost:8081/ws` | WebSocket server URL (`ws-server`). When set to `""`, derived automatically from `window.location` as `ws(s)://<host>/ws`. |
+| `VITE_MEDIA_BASE_URL` | `""` | Optional base URL for playing voice messages by `object_key` (freshly sent messages in the current session play from a local `blob:` cache). |
 
-## Команды
+Authentication uses an `HttpOnly` `jwt` cookie (`credentials: 'include'`); no token is stored in `localStorage`.
+
+## Status
+
+- Text messaging, auth, chat creation, member management, chat search, and theme switching are deployed and verified behind Gateway API via [arcane-chat-deploy](https://github.com/D1sordxr/arcane-chat-deploy).
+- Voice recording UI exists (`features/record-voice`), while end-to-end voice delivery (public MinIO `:8443`, CORS, and public presigned `PUT` endpoint) is the next stage.
+
+## Commands
 
 ```bash
 npm install
-npm run dev       # запуск на http://localhost:3000
-npm run lint      # ESLint (включая проверку FSD-границ)
-npm test          # запуск юнит-тестов (Vitest)
-npm run build     # проверка типов (tsc -b) и production-сборка
-npm run preview   # предпросмотр production-сборки
+npm run dev         # start dev server at http://localhost:3000
+npm run lint        # ESLint (including FSD layer and Public API rules)
+npm test            # run unit tests once (vitest run)
+npm run test:watch  # run unit tests in watch mode
+npm run build       # type-check (tsc -b) and production build
+npm run preview     # preview production build
 ```
 
-## Проверка
+## Container & CI
 
-Перед коммитом убедитесь, что `npm run lint`, `npm test` и `npm run build` завершаются без ошибок и предупреждений.
+- **[Dockerfile](Dockerfile):** multi-stage build (`node:22-alpine` → `nginxinc/nginx-unprivileged:1.28-alpine`, `USER 101:101`). Bakes empty `VITE_API_URL=""`, `VITE_WS_URL=""`, and `VITE_MEDIA_BASE_URL=""` so the image is environment-agnostic and works same-origin without hardcoding a tailnet hostname.
+- **[nginx.conf](nginx.conf):** exposes two ports:
+  - **`:8080`** — serves static assets (`immutable` cache on `/assets/`, `no-cache` on `/index.html`), SPA fallback to `/index.html`, and returns `404` for `= /healthz`.
+  - **`:8081`** — pod-internal listener returning `200 ok` on `= /healthz` for Kubernetes probes (not exposed through `Service/frontend`).
+- **[images.yml](.github/workflows/images.yml):** runs on pushes to `main`, `v*` tags, and manual dispatch. Builds (`npm ci && npm run build`) and pushes `ghcr.io/d1sordxr/arcane-chat-frontend` (`linux/amd64`) to private `ghcr.io` with tags `sha-<7>`, `<semver>`, and `latest` (on `main`).
+
+There is no separate CI workflow for linting or unit tests yet — run `npm run lint`, `npm test`, and `npm run build` before committing.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
