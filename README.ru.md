@@ -73,9 +73,8 @@ npm run preview     # предпросмотр production-сборки
 - **[nginx.conf](nginx.conf):** слушает два порта:
   - **`:8080`** — статика (`immutable`-кэш на `/assets/`, `no-cache` на `/index.html`), SPA fallback на `/index.html` и явный `404` на `= /healthz`.
   - **`:8081`** — внутренний порт пода, отдаёт `200 ok` на `= /healthz` для проб Kubernetes (не публикуется через `Service/frontend`).
-- **[images.yml](.github/workflows/images.yml):** запускается на push в `main`, теги `v*` и вручную (`workflow_dispatch`). Собирает (`npm ci && npm run build`) и пушит `ghcr.io/d1sordxr/arcane-chat-frontend` (`linux/amd64`) в приватный `ghcr.io` с тегами `sha-<7>`, `<semver>` и `latest` (для `main`).
-
-Отдельного CI-workflow для линта и юнит-тестов пока нет — перед коммитом запускайте `npm run lint`, `npm test` и `npm run build`.
+- **[images.yml](.github/workflows/images.yml):** запускается на push в `main` (игнорируя коммиты только с `*.md`), теги `v*` и вручную (`workflow_dispatch`). Собирает (`npm ci && npm run build`) и пушит `ghcr.io/d1sordxr/arcane-chat-frontend` (`linux/amd64`) в приватный `ghcr.io` с тегами `sha-<7>`, `<semver>` и `latest` (для `main`).
+- **[ci.yml](.github/workflows/ci.yml):** запускается на push в `main` и pull request (Node `22`): `npm ci`, `npm run lint`, `npm test` и `npm run build`.
 
 ## Лицензия
 

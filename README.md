@@ -73,9 +73,8 @@ npm run preview     # preview production build
 - **[nginx.conf](nginx.conf):** exposes two ports:
   - **`:8080`** — serves static assets (`immutable` cache on `/assets/`, `no-cache` on `/index.html`), SPA fallback to `/index.html`, and returns `404` for `= /healthz`.
   - **`:8081`** — pod-internal listener returning `200 ok` on `= /healthz` for Kubernetes probes (not exposed through `Service/frontend`).
-- **[images.yml](.github/workflows/images.yml):** runs on pushes to `main`, `v*` tags, and manual dispatch. Builds (`npm ci && npm run build`) and pushes `ghcr.io/d1sordxr/arcane-chat-frontend` (`linux/amd64`) to private `ghcr.io` with tags `sha-<7>`, `<semver>`, and `latest` (on `main`).
-
-There is no separate CI workflow for linting or unit tests yet — run `npm run lint`, `npm test`, and `npm run build` before committing.
+- **[images.yml](.github/workflows/images.yml):** runs on pushes to `main` (ignoring `*.md`-only changes), `v*` tags, and manual dispatch. Builds (`npm ci && npm run build`) and pushes `ghcr.io/d1sordxr/arcane-chat-frontend` (`linux/amd64`) to private `ghcr.io` with tags `sha-<7>`, `<semver>`, and `latest` (on `main`).
+- **[ci.yml](.github/workflows/ci.yml):** runs on pushes to `main` and pull requests (Node `22`): `npm ci`, `npm run lint`, `npm test`, and `npm run build`.
 
 ## License
 
