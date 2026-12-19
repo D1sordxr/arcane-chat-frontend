@@ -7,7 +7,6 @@
 /dist-ssr
 Dockerfile
 .dockerignore
-nginx.conf
 *.local
 *.log
 .env
