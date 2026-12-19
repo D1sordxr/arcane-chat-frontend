@@ -1,3 +1,8 @@
+interface LocationLike {
+  protocol: string
+  hostname: string
+}
+
 function trimTrailingSlash(value: string): string {
   return value.replace(/\/+$/, '')
 }
@@ -25,10 +30,16 @@ function resolveWsUrl(): string {
   return 'ws://localhost:8081/ws'
 }
 
-function resolveMediaBaseUrl(): string {
-  const configured = import.meta.env.VITE_MEDIA_BASE_URL
+export function resolveMediaBaseUrl(
+  configured: string | undefined = import.meta.env.VITE_MEDIA_BASE_URL,
+  location: LocationLike | undefined = typeof window !== 'undefined' ? window.location : undefined,
+): string {
   if (configured !== undefined) {
-    return trimTrailingSlash(configured.trim())
+    const trimmed = trimTrailingSlash(configured.trim())
+    if (trimmed.startsWith(':') && location) {
+      return `${location.protocol}//${location.hostname}${trimmed}`
+    }
+    return trimmed
   }
   return ''
 }

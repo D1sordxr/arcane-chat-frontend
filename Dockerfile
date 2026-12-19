@@ -9,7 +9,7 @@ COPY . .
 
 ENV VITE_API_URL="" \
     VITE_WS_URL="" \
-    VITE_MEDIA_BASE_URL=""
+    VITE_MEDIA_BASE_URL=":8443/voices"
 
 RUN npm run build
 
